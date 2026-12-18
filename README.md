@@ -1,31 +1,34 @@
-# Aubrey Rankings 🎬
+# Aubrey Rankings
 
-A premium, self-hosted media ranking application for movies, television series, seasons, individual episodes, and custom collections. Inspired by *"Aubrey's Awesome and Correct Black Mirror Ratings"*.
+Aubrey Rankings is a self-hosted web application for ranking movies, television series, seasons, episodes, and custom collections. The project draws its format from "Aubrey's Awesome and Correct Black Mirror Ratings".
 
-## Key Features
-- **Multi-Tenant & Private**: Each user manages their personal library, custom rating systems, and personal reviews.
-- **Three Ranking Modes**:
-  - **TV Show Rankings**: Episode-by-episode or season-by-season rankings with automatic TMDB metadata and stills.
-  - **Movie Franchise Rankings**: Official TMDB collections plus customizable entries.
-  - **Custom Collections**: Mix movies, shows, seasons, and episodes with custom manual entries.
-- **Personalized Weighted Rating Systems**: Custom scoring categories, editable weights (e.g. Acting, Writing, Vibes, Cinematography, Sound Design), customizable scales (1–5, 1–10, 1–100), and live calculated weighted averages.
-- **Rich Media & Artwork Customization**: TMDB posters/stills with support for custom artwork uploads, cropping, and fallback handling.
-- **Responsive & Polished**: Designed with dark mode by default, modern typography, fluid animations, and mobile/PWA ergonomics.
+## What it does
 
-## Tech Stack
-- **Frontend**: Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui, Motion
-- **Backend**: PostgreSQL, Drizzle ORM, Better Auth
-- **Integrations**: TMDB API, Resend Transactional Email
-- **Deployment**: Docker Compose & Cloudflare Tunnel
+- Each account has a private library, custom rating systems, and personal reviews.
+- Users can rank media in three modes:
+  - TV show rankings sort episodes or seasons and pull metadata and stills from TMDB.
+  - Movie franchise rankings track official TMDB collections alongside custom entries.
+  - Custom collections combine movies, television shows, seasons, episodes, and manual entries.
+- Weighted rating systems let users define scoring categories such as Acting, Writing, Vibes, Cinematography, and Sound Design with editable weights. Each system supports 1 to 5, 1 to 10, and 1 to 100 scales and recalculates weighted averages as scores change.
+- Artwork pulls posters and stills from TMDB and supports custom image uploads, cropping, and fallback images.
+- The interface defaults to dark mode, uses Motion for animations, and adapts to desktop and mobile screens.
 
-## Getting Started
+## Tech stack
+
+- The frontend uses Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui, and Motion.
+- The backend uses PostgreSQL, Drizzle ORM, and Better Auth.
+- External services include the TMDB API for media metadata and Resend for transactional email.
+- Deployment uses Docker Compose and Cloudflare Tunnel.
+
+## Getting started
 
 ### Prerequisites
-- Node.js 20+
-- PostgreSQL 16+
 
-### Local Setup
-1. Copy `.env.example` to `.env.local` and set required environment keys:
+Local development requires Node.js 20 or later and PostgreSQL 16 or later.
+
+### Local setup
+
+1. Copy `.env.example` to `.env.local` and fill in the required environment variables:
    ```bash
    cp .env.example .env.local
    ```
@@ -33,7 +36,7 @@ A premium, self-hosted media ranking application for movies, television series, 
    ```bash
    npm install
    ```
-3. Run database migrations:
+3. Push the database schema:
    ```bash
    npm run db:push
    ```
@@ -41,4 +44,4 @@ A premium, self-hosted media ranking application for movies, television series, 
    ```bash
    npm run dev
    ```
-   Open [http://localhost:3000](http://localhost:3000).
+5. Open [http://localhost:3000](http://localhost:3000) in a browser.
