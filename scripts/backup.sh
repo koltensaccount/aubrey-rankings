@@ -31,13 +31,28 @@ echo "-> Cleaning backups older than 14 days..."
 find "$BACKUP_DIR" -type f -name "aubrey_*" -mtime +14 -delete
 
 # 4. Optional Off-Server Sync via rclone
+# The verified local snapshot is mandatory. An off-server failure is reported but does not change the
+# exit status, and the time limit keeps a stalled remote from holding up a release. The nightly cron job
+# sets a longer OFFSITE_TIMEOUT. Files missed by an earlier run are picked up by the next one.
+OFFSITE_TIMEOUT="${OFFSITE_TIMEOUT:-60s}"
+OFFSITE_MARKER="${BACKUP_DIR}/.last-offsite-success"
+offsite="not configured"
 if command -v rclone &>/dev/null && rclone listremotes | grep -q "^gdrive:"; then
-  echo "-> Syncing backups off-server to Google Drive (gdrive:Backups/aubrey-rankings)..."
-  # The verified local snapshot is mandatory; a stalled remote must not block a release indefinitely.
-  timeout 60s rclone copy "$BACKUP_DIR" gdrive:Backups/aubrey-rankings --fast-list \
-    --retries 1 --low-level-retries 2 --contimeout 10s --timeout 20s \
-    || echo "WARNING: Off-server backup failed or timed out; verified local backup retained"
+  echo "-> Copying backups off-server to Google Drive (gdrive:Backups/aubrey-rankings, limit ${OFFSITE_TIMEOUT})..."
+  # rclone's default low-level retries back off on Drive rate limits; do not lower them.
+  if timeout -k 10s "$OFFSITE_TIMEOUT" rclone copy "$BACKUP_DIR" gdrive:Backups/aubrey-rankings \
+    --include 'aubrey_*' --retries 3 --retries-sleep 10s --contimeout 10s --timeout 30s; then
+    offsite="ok"
+    date -u +%Y-%m-%dT%H:%M:%SZ > "$OFFSITE_MARKER"
+  else
+    offsite="FAILED"
+  fi
 fi
 
-echo "=== Backup completed successfully! Output stored in ${BACKUP_DIR} ==="
-
+if [ "$offsite" = "ok" ]; then
+  echo "=== Backup completed successfully! Local: ${BACKUP_DIR}; off-server copy: ok ==="
+else
+  message="Local backup ${TIMESTAMP} verified, but off-server copy: ${offsite} (last success: $(cat "$OFFSITE_MARKER" 2>/dev/null || echo never recorded))"
+  echo "=== WARNING: ${message} ===" >&2
+  logger -t aubrey-backup -p user.err -- "$message" || :
+fi

@@ -45,7 +45,7 @@ See [the corrected pipeline contract and recovery procedure](deployment-pipeline
 1. **Nightly Cron Job**:
    On `koltensserver`, runs nightly at 3:00 AM:
    ```cron
-   0 3 * * * /home/koltensaccount/aubrey-rankings/scripts/backup.sh >> /home/koltensaccount/backups/aubrey-rankings/backup.log 2>&1
+   0 3 * * * OFFSITE_TIMEOUT=10m /home/koltensaccount/aubrey-rankings/scripts/backup.sh >> /home/koltensaccount/backups/aubrey-rankings/backup.log 2>&1
    ```
 
 2. **Restore Procedure**:
@@ -57,4 +57,4 @@ See [the corrected pipeline contract and recovery procedure](deployment-pipeline
    ```
 
 3. **Off-Host Sync**:
-   `backup.sh` automatically coordinates off-host copies via `rclone` to `gdrive:Backups/aubrey-rankings` and retains the last 14 days of local backups.
+   `backup.sh` automatically coordinates off-host copies via `rclone` to `gdrive:Backups/aubrey-rankings` and retains the last 14 days of local backups. A failed or timed-out copy keeps the local backup and exit status 0 (so it cannot block a release), but ends with a `WARNING`, logs to syslog as `aubrey-backup`, and leaves `.last-offsite-success` in the backup directory unchanged. `OFFSITE_TIMEOUT` defaults to 60 seconds for pre-release backups.
